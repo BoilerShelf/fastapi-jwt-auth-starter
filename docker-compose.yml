@@ -1,0 +1,33 @@
+# Local development only. No real values belong in this file.
+# Every service reads backend/.env (copy it from backend/.env.example first).
+services:
+  db:
+    image: postgres:17
+    env_file:
+      - ./backend/.env
+    ports:
+      # Published on 5435 so it does not clash with a PostgreSQL already on 5432. Development only.
+      - "127.0.0.1:5435:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+volumes:
+  db-data:

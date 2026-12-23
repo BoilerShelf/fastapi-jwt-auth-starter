@@ -1,0 +1,39 @@
+[project]
+name = "fastapi-jwt-auth-starter-backend"
+version = "0.1.0"
+description = "Login with a short-lived access token and a rotating HttpOnly refresh cookie."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic-settings",
+    "pyjwt",
+    "bcrypt",
+    "sqlalchemy[asyncio]",
+    "asyncpg",
+    "alembic",
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "httpx", "ruff"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+# FastAPI declares dependencies as Depends(...) defaults.
+ignore = ["B008"]
+
+# For plain pip: without this, setuptools refuses a folder with several top-level packages.
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
