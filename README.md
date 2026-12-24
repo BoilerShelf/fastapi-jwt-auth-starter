@@ -1,13 +1,11 @@
-# fastapi-jwt-auth-starter
-
+# FastAPI JWT Authentication Starter
 [![CI](https://github.com/BoilerShelf/fastapi-jwt-auth-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/BoilerShelf/fastapi-jwt-auth-starter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-JWT login for FastAPI: a short-lived access token in the response body and a rotating refresh token in an HttpOnly cookie, with PostgreSQL for the user table.
+FastAPI JWT authentication with refresh token rotation: a 15-minute access token in the response body and a rotating refresh token in an `HttpOnly` cookie, with PostgreSQL for the user table. It is a small backend for developers who want to see how to build JWT login in FastAPI before adding it to their own app.
 
 It needs no API key. Docker Compose starts PostgreSQL, runs the migration and seeds a demo user.
 
-
-## Example output
+## Example: JWT login response
 
 A real login against the running app. The two tokens are replaced with `<JWT>`:
 
@@ -19,7 +17,19 @@ cache-control: no-store
 {"access_token":"<JWT>","token_type":"bearer","expires_in":900}
 ```
 
-## Quick start
+## Features
+
+- Two JWTs signed with two different secrets: a 15-minute access token and a 7-day refresh token. Each carries a `type` claim, so one cannot be used as the other.
+- A refresh cookie that page scripts cannot read: `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth` (so it is sent only to the auth routes), and `Secure` when `COOKIE_SECURE=true`.
+- Rotation on every refresh.
+- The same `401` for a wrong password and an unknown email, so the API does not reveal which emails exist.
+- Passwords stored as bcrypt hashes.
+- A production guard: with `APP_ENV=production` the app refuses to start on the placeholder secrets or when both secrets are equal.
+- The CORS settings that cookies need: a list of allowed origins, never `*`, and credentials allowed.
+
+**Stack:** FastAPI, PostgreSQL, SQLAlchemy 2 (async), Alembic, PyJWT, bcrypt, Docker Compose, pytest.
+
+## Quick start: run FastAPI JWT auth locally
 
 Needs Docker.
 
@@ -50,17 +60,7 @@ curl -b cookies.txt -c cookies.txt -X POST http://localhost:8000/api/v1/auth/log
 
 Every refresh returns a new access token and sets a new refresh cookie. After logout the cookie is gone, and a refresh returns `401`.
 
-## What it shows
-
-- Two JWTs signed with two different secrets: a 15-minute access token and a 7-day refresh token. Each carries a `type` claim, so one cannot be used as the other.
-- A refresh cookie that page scripts cannot read: `HttpOnly`, `SameSite=Lax`, `Path=/api/v1/auth` (so it is sent only to the auth routes), and `Secure` when `COOKIE_SECURE=true`.
-- Rotation on every refresh.
-- The same `401` for a wrong password and an unknown email, so the API does not reveal which emails exist.
-- Passwords stored as bcrypt hashes.
-- A production guard: with `APP_ENV=production` the app refuses to start on the placeholder secrets or when both secrets are equal.
-- The CORS settings that cookies need: a list of allowed origins, never `*`, and credentials allowed.
-
-## API
+## API endpoints
 
 All routes are under `/api/v1/auth`. Errors share one shape: `{"error": {"code", "message", "details"}}`.
 
@@ -73,7 +73,7 @@ All routes are under `/api/v1/auth`. Errors share one shape: `{"error": {"code",
 
 An inactive user cannot log in or refresh. `GET /health` reports whether the database answers.
 
-## Using it from a browser
+## Use it with a Next.js or React frontend
 
 This repository has no user interface. If you build one, the pattern it is made for is:
 
@@ -178,6 +178,6 @@ Yes. It is MIT licensed.
 ## Contributing
 Bug reports and small fixes are welcome. Please open an issue before a large change.
 
-## Licence
+## License
 
 MIT. See [LICENSE](LICENSE).
