@@ -48,7 +48,7 @@ curl -i -c cookies.txt -X POST http://localhost:8000/api/v1/auth/login \
   -d '{"email": "demo@example.com", "password": "demo-password-change-me"}'
 ```
 
-The response body holds the access token, and the `Set-Cookie` header holds the refresh token, as in the [example output](#example-output) above.
+The response body holds the access token, and the `Set-Cookie` header holds the refresh token, as in the [example output](#example-jwt-login-response) above.
 
 Use the access token on a protected route, then refresh and log out with the cookie file (`-b` sends it, `-c` saves the new one):
 
@@ -165,7 +165,7 @@ No. Docker Compose starts PostgreSQL, runs the migration and seeds a demo user.
 Page scripts cannot read an `HttpOnly` cookie, so the long-lived token is harder to steal. The short-lived access token stays in memory and expires after 15 minutes.
 
 **Does it work with a Next.js or React frontend?**
-Yes. See "Using it from a browser" above for the `fetch` and CORS settings.
+Yes. See "Use it with a Next.js or React frontend" above for the `fetch` and CORS settings.
 
 **Can I use it in a commercial project?**
 Yes. It is MIT licensed.
