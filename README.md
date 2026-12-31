@@ -5,6 +5,8 @@ FastAPI JWT authentication with refresh token rotation: a 15-minute access token
 
 It needs no API key. Docker Compose starts PostgreSQL, runs the migration and seeds a demo user.
 
+Need the full application? See [Auth Boilerplate](https://www.boilershelf.com/store/micro-saas-products/auth-boilerplate?utm_source=github&utm_medium=readme&utm_campaign=fastapi-jwt-auth-starter).
+
 ## Example: JWT login response
 
 A real login against the running app. The two tokens are replaced with `<JWT>`:
@@ -156,6 +158,19 @@ This is a starter that shows one login flow. It has no user interface, no signup
 ## Taking it further
 
 To use this for real you would add: signup and email verification, password reset, roles, rate limiting on the login route, detection of a reused refresh token, and an audit log.
+
+## Free kit or full kit
+
+| | This free kit | [Auth Boilerplate](https://www.boilershelf.com/store/micro-saas-products/auth-boilerplate?utm_source=github&utm_medium=readme&utm_campaign=fastapi-jwt-auth-starter) |
+|---|---|---|
+| Interface | API only | Next.js and TypeScript web app |
+| Sign-up and password reset | None | By email, with a 6-digit sign-up code |
+| Roles and admin | None | Admin and user roles, super admin, admin area and activity log |
+| Sign-in lock | None | After 5 wrong passwords |
+| Database | PostgreSQL | MongoDB or PostgreSQL edition |
+| Docker files | Included | Not included |
+
+The full kit column comes from its product page. Editions differ.
 
 ## FAQ
 **Does it need an API key or an external service?**
